@@ -1,0 +1,225 @@
+// BlueOS Life Command Center — Prisma schema
+// Local SQLite. Single-user personal app.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model UserSettings {
+  id                 Int      @id @default(1)
+  anthropicApiKey    String?
+  anthropicModel     String   @default("claude-sonnet-4-6")
+  telegramBotToken   String?
+  telegramChatId     String?
+  timezone           String   @default("Asia/Kolkata")
+  morningReminderTime String  @default("07:00")
+  nightReminderTime  String   @default("22:00")
+  enableMorning      Boolean  @default(true)
+  enableNight        Boolean  @default(true)
+  displayName        String   @default("Operator")
+
+  // Proactive coach
+  enableNudges       Boolean  @default(true)
+  nudgeIntervalHours Int      @default(2)        // every N hours during work window
+  nudgeWindowStart   String   @default("10:00")
+  nudgeWindowEnd     String   @default("19:00")
+  enableClientHunt   Boolean  @default(true)
+  clientHuntTime     String   @default("09:30")
+  enableMotivation   Boolean  @default(true)
+  motivationTime     String   @default("13:30")
+  operatorPositioning String  @default("Independent full-stack freelancer in India. Services: web apps (Next.js + TS), AI integrations (Anthropic / OpenAI), MT5 / trading automation, dashboards. Target clients: SMBs, agencies, indie founders, prop firms, ecom/SaaS.")
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model RoutineSettings {
+  id            Int      @id @default(1)
+  wakeTarget    String   @default("06:30")
+  sleepTarget   String   @default("23:00")
+  workStart     String   @default("09:30")
+  workEnd       String   @default("18:30")
+  breakPrefs    String   @default("15min every 90min")
+  morningRoutine String  @default("[]") // JSON array
+  nightRoutine  String   @default("[]") // JSON array
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Task {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  dueAt        DateTime?
+  reminderAt   DateTime?
+  priority     String   @default("medium") // low, medium, high, urgent
+  status       String   @default("todo") // todo, in_progress, done, cancelled
+  category     String?
+  goalId       String?
+  goal         Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  clientId     String?
+  client       Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  recurring    String?  // none, daily, weekly, monthly
+  notes        String?
+  completedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  category    String   @default("personal") // work, finance, health, learning, personal, freelance, other
+  type        String   @default("short_term") // short_term, long_term
+  startDate   DateTime @default(now())
+  targetDate  DateTime?
+  progress    Int      @default(0) // 0-100
+  status      String   @default("active") // active, paused, completed, cancelled
+  notes       String?
+  tasks       Task[]
+  milestones  GoalMilestone[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GoalMilestone {
+  id        String   @id @default(cuid())
+  goalId    String
+  goal      Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  title     String
+  dueDate   DateTime?
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  telegram  String?
+  company   String?
+  status    String   @default("active") // lead, active, paused, completed, lost
+  notes     String?
+  projects  Project[]
+  payments  Payment[]
+  tasks     Task[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  clientId     String
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  startDate    DateTime?
+  deadline     DateTime?
+  status       String   @default("active") // lead, active, waiting_client, review, completed, cancelled
+  value        Float    @default(0)
+  currency     String   @default("INR")
+  notes        String?
+  deliverables Deliverable[]
+  payments     Payment[]
+  tasks        Task[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Deliverable {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  deadline  DateTime?
+  status    String   @default("pending") // pending, in_progress, done
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  clientId        String
+  client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId       String?
+  project         Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  amount          Float
+  currency        String   @default("INR")
+  dueDate         DateTime?
+  status          String   @default("pending") // pending, partially_received, received, overdue, cancelled
+  amountReceived  Float    @default(0)
+  receivedAt      DateTime?
+  method          String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  type      String // income, expense, transfer
+  amount    Float
+  currency  String   @default("INR")
+  category  String?
+  date      DateTime @default(now())
+  method    String?
+  clientId  String?
+  projectId String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DailyLog {
+  id           String   @id @default(cuid())
+  date         DateTime @unique
+  wakeActual   String?
+  sleepActual  String?
+  deepWorkHrs  Float?
+  mood         String?
+  energy       Int?    // 1-10
+  notes        String?
+  wentWell     String?
+  slipped      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Memory {
+  id        String   @id @default(cuid())
+  kind      String   // profile, preference, fact, goal, project, recurring, note, summary
+  key       String?
+  value     String
+  weight    Int      @default(5) // 1-10 importance
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  role      String   // user, assistant, system
+  content   String
+  meta      String?  // JSON: actions, citations
+  createdAt DateTime @default(now())
+}
+
+model ReminderLog {
+  id        String   @id @default(cuid())
+  kind      String   // morning, night, manual, test
+  channel   String   @default("telegram")
+  status    String   // sent, failed
+  message   String
+  error     String?
+  createdAt DateTime @default(now())
+}

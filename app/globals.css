@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body, #__next { height: 100%; }
+body {
+  @apply bg-bg text-text font-sans;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(59,130,246,0.35); }
+
+.scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #1f2940; border-radius: 8px; }
+
+@layer components {
+  .card {
+    @apply rounded-xl bg-bg-card border border-border shadow-card p-4;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors;
+  }
+  .btn-primary { @apply bg-accent hover:bg-accent-glow text-white shadow-glow; }
+  .btn-ghost { @apply bg-bg-soft hover:bg-bg-hover border border-border text-text; }
+  .btn-danger { @apply bg-bad/20 hover:bg-bad/30 text-bad border border-bad/40; }
+  .input {
+    @apply w-full bg-bg-soft border border-border rounded-md px-3 py-2 text-sm text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40;
+  }
+  .label { @apply text-xs uppercase tracking-wide text-text-dim mb-1 block; }
+  .badge { @apply inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-wide font-semibold; }
+  .badge-todo { @apply badge bg-muted/20 text-text-dim; }
+  .badge-progress { @apply badge bg-accent/20 text-accent-glow; }
+  .badge-done { @apply badge bg-ok/20 text-ok; }
+  .badge-cancel { @apply badge bg-bad/20 text-bad; }
+  .badge-warn { @apply badge bg-warn/20 text-warn; }
+  .badge-low { @apply badge bg-muted/20 text-text-dim; }
+  .badge-medium { @apply badge bg-accent/20 text-accent-glow; }
+  .badge-high { @apply badge bg-warn/20 text-warn; }
+  .badge-urgent { @apply badge bg-bad/20 text-bad; }
+  .h-section { @apply text-sm font-semibold text-text-dim uppercase tracking-wider; }
+  .link { @apply text-accent-glow hover:underline; }
+  .table th { @apply text-left text-[11px] uppercase tracking-wider text-text-dim font-semibold py-2 px-3; }
+  .table td { @apply py-2 px-3 text-sm border-t border-border; }
+  .progress-track { @apply h-2 w-full rounded bg-bg-soft overflow-hidden; }
+  .progress-fill { @apply h-full bg-accent; }
+}
